@@ -1,0 +1,11 @@
+{
+  "name": "xingaofei-home",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node scripts/build.js",
+    "dev": "node scripts/dev.js",
+    "test": "npm run build && node --test"
+  }
+}
