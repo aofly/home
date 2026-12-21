@@ -42,7 +42,7 @@ export const projects = [
     name: '马赛克工具',
     description: '轻量化图片隐私处理工具',
     url: 'https://mosaic.xingaofei.com/',
-    art: 'pixel',
+    art: 'privacy',
   },
   {
     name: 'Markdown 预览器',
@@ -62,10 +62,4 @@ export const projects = [
     url: 'https://maoxuan.xingaofei.com/',
     art: 'book',
   },
-]
-
-export const scenes = [
-  { title: '骑行秦岭', file: 'qinling' },
-  { title: '长安城下', file: 'changan' },
-  { title: '深空回响', file: 'signal' },
 ]

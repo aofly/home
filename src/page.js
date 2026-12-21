@@ -1,13 +1,9 @@
-import { profile as p, projects, scenes } from './content.js'
-import { dial, diagram, icon, mark } from './graphics.js'
+import { profile as p, projects } from './content.js'
+import { icon, mark } from './graphics.js'
 
 const url = `https://${p.domain}/`
 const title = `${p.name} · ${p.motto}`
-const count = n => String(n).padStart(2, '0')
 const external = 'target="_blank" rel="noopener noreferrer"'
-const wechat = `<a href="${p.wechat}" class="wechat-link" aria-label="微信二维码">${icon('wechat')}<span>微信</span></a>`
-const accounts = p.social.map(s => `<a href="${s.url}" aria-label="${s.name}" ${external}>${icon(s.icon)}<span>${s.name}</span></a>`).join('')
-const nav = { home: '首页', about: '关于我', works: '试验田', contact: '联系我' }
 const themes = { light: '浅色', dark: '深色', system: '跟随系统' }
 const person = {
   '@context': 'https://schema.org',
@@ -26,7 +22,7 @@ export const html = `<!doctype html>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>${title}</title>
   <meta name="description" content="${p.description}">
-  <meta name="theme-color" content="#f7f6f0">
+  <meta name="theme-color" content="#e1eef8">
   <link rel="canonical" href="${url}">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -38,7 +34,7 @@ export const html = `<!doctype html>
   <meta property="og:image" content="${url}share.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="${p.name} · 骑行秦岭">
+  <meta property="og:image:alt" content="${p.name} · 作品星图">
   <meta property="og:locale" content="zh_CN">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">${JSON.stringify(person)}</script>
@@ -51,92 +47,78 @@ export const html = `<!doctype html>
       const root = document.documentElement
       const dark = root.dataset.theme === 'dark' || (!root.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches)
       root.classList.toggle('night', dark)
-      root.classList.add('js')
     }
   </script>
   <link rel="stylesheet" href="style.css">
   <script defer src="main.js"></script>
+  <script defer src="orbit.js"></script>
 </head>
 <body>
-  <a href="#about" class="skip">跳至个人介绍</a>
-  <header>
-    <a class="brand" href="#home">${mark}${p.domain}</a>
-    <nav id="navigation" aria-label="主导航">
-      ${Object.entries(nav).map(([id, name]) => `<a href="#${id}">${name}</a>`).join('')}
-    </nav>
-    <div class="theme enhanced">
-      <button class="theme-trigger" aria-expanded="false" aria-controls="themes" aria-label="选择主题">
-        ${icon('light')}${icon('dark')}${icon('chevron')}
-      </button>
-      <div id="themes" hidden>
-        ${Object.entries(themes).map(([key,label]) => `<button data-mode="${key}" aria-pressed="false">${icon(key)}${label}${icon('check')}</button>`).join('')}
+  <main>
+    <div class="sky" aria-hidden="true"><canvas id="stars"></canvas></div>
+
+    ${mark}
+    <div class="place">${icon('pin')}${p.province} · ${p.city}<time data-zone="${p.timeZone}"></time></div>
+    <div class="settings enhanced">
+      <div class="switch" role="group" aria-label="主题">
+        ${Object.entries(themes).map(([key,label]) => `
+          <button data-mode="${key}" aria-label="${label}" aria-pressed="false">${icon(key)}</button>`).join('')}
+      </div>
+      <button class="motion" aria-label="暂停动态效果">${icon('pause')}${icon('play')}</button>
+    </div>
+
+    <div class="identity">
+      <a class="about" href="#profile" data-dialog="profile">
+        <img width="40" height="40" src="${p.avatar}" alt="${p.name}的头像">
+        关于我 ${icon('plus')}
+      </a>
+      <h1>${p.name}</h1>
+      <p>${p.motto}</p>
+      <div class="social">
+        <a href="${p.wechat}" data-dialog="wechat" aria-label="微信">${icon('wechat')}</a>
+        ${p.social.map(s => `<a href="${s.url}" aria-label="${s.name}" ${external}>${icon(s.icon)}</a>`).join('')}
+        <a href="mailto:${p.email}" data-dialog="mail" aria-label="邮箱">${icon('mail')}</a>
       </div>
     </div>
-    <button class="menu-trigger" aria-controls="navigation" aria-expanded="false" aria-label="导航菜单">${icon('menu')}${icon('close')}</button>
-  </header>
-  <main>
-    <section id="home" aria-label="首页">
-      <div class="landscape" aria-hidden="true">
-        ${scenes.map((scene,i) => `<div class="scene${i?'':' visible'}" data-title="${scene.title}" data-file="${scene.file}" style="--day:url(images/${scene.file}.webp);--night:url(images/${scene.file}-night.webp)"></div>`).join('')}
-        ${dial}
-      </div>
-      <div class="identity">
-        <div class="location">${icon('pin')}${p.province} · ${p.city}<time data-zone="${p.timeZone}"></time></div>
-        <h1>${p.name}</h1>
-        <p>${p.motto}</p>
-        <div class="social">${wechat}${accounts}<a href="mailto:${p.email}" aria-label="发送邮件">${icon('mail')}<span>${p.email}</span></a></div>
-      </div>
-      <div class="hero-bottom">
-        <a class="explore" href="#about" aria-label="向下探索，关于我">${icon('arrow')}向下探索</a>
-        <div class="scenes enhanced" role="group" aria-label="切换风景">
-          <div class="caption" aria-live="polite" aria-atomic="true"><span>${scenes[0].title}</span><b>01</b> / ${count(scenes.length)}</div>
-          <button aria-label="上一幅" data-step="-1">${icon('arrow')}</button>
-          <button aria-label="下一幅" data-step="1">${icon('arrow')}</button>
-        </div>
-      </div>
-    </section>
-    <section class="section" id="about">
-      <h2>关于我</h2>
-      <div class="bio">
-        <img loading="lazy" width="128" height="128" alt="${p.name}的头像" src="${p.avatar}">
-        <div>
-          <p>你好，我是${p.name}，生活在${p.city}。</p>
-          <p>现任 ${p.role}，曾任 ${p.previousRole}。</p>
-          <ul>${p.interests.map(item => `<li>${item}</li>`).join('')}</ul>
-        </div>
-      </div>
-    </section>
-    <section class="section" id="works">
-      <div class="exhibit">
-        <h2>试验田<sup>${count(projects.length)}</sup></h2>
-        <div class="print" aria-hidden="true"></div>
-      </div>
-      <ol>${projects.map((item,i) => `
-        <li><a href="${item.url}" ${external}>
-          <span class="index">${count(i+1)}</span>
-          <div class="drawing">${diagram(item.art)}</div>
-          <div><h3>${item.name}</h3><p>${item.description}</p></div>
-          ${icon('external')}
-        </a></li>`).join('')}
+
+    <div class="views switch enhanced" role="group" aria-label="作品视图">
+      <button aria-pressed="true" data-view="atlas">${icon('map')}作品星图</button>
+      <button aria-pressed="false" data-view="index">${icon('list')}列表</button>
+    </div>
+    <section class="orrery" aria-label="作品">
+      <canvas id="orbits" aria-hidden="true"></canvas>
+      <div class="planet" aria-hidden="true"></div>
+      <ol>
+        ${projects.map(({url, name, description, art}) => `
+        <li style="--day:url(images/light/${art}.webp);--night:url(images/dark/${art}.webp)">
+          <a class="project" href="${url}" ${external}>
+            <span class="moon"></span>
+            <span class="label">${name} ${icon('external')}</span>
+            <span class="description">${description}</span>
+          </a>
+        </li>`).join('')}
       </ol>
     </section>
-    <section class="section" id="contact">
-      <h2>联系我</h2>
-      <div>
-        <div class="email">
-          <a href="mailto:${p.email}">${p.email}</a>
-          <button class="enhanced" aria-label="复制邮箱地址">${icon('copy')}</button>
-          <span role="status"></span>
-        </div>
-        <div class="accounts">${wechat}${accounts}</div>
-      </div>
-    </section>
   </main>
-  <footer><span>© ${p.name} · ${p.domain}</span><a href="#home">返回顶部 ${icon('arrow')}</a></footer>
-  <dialog aria-labelledby="qr-title">
-    <h2 id="qr-title">微信</h2>
+
+  <dialog id="profile" aria-labelledby="profile-title">
     <button aria-label="关闭">${icon('close')}</button>
+    <img width="80" height="80" src="${p.avatar}" alt="">
+    <h2 id="profile-title">${p.name}</h2>
+    <p>现居${p.province}${p.city}，现任 ${p.role}，曾任 ${p.previousRole}。</p>
+    <p>喜欢${p.interests.join('、')}。</p>
+  </dialog>
+  <dialog id="wechat" aria-labelledby="qr-title">
+    <button aria-label="关闭">${icon('close')}</button>
+    <h2 id="qr-title">微信</h2>
     <img width="810" height="924" loading="lazy" src="${p.wechat}" alt="${p.name}的微信二维码">
+  </dialog>
+  <dialog id="mail" aria-labelledby="mail-title">
+    <button aria-label="关闭">${icon('close')}</button>
+    <h2 id="mail-title">邮箱</h2>
+    <a href="mailto:${p.email}">${p.email}</a>
+    <button class="copy" aria-label="复制邮箱地址">${icon('copy')}</button>
+    <p role="status"></p>
   </dialog>
 </body>
 </html>`
